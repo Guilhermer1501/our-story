@@ -1,0 +1,1232 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Матвей & Лийя — Наша История ❤️</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+body {
+  background: #0a0a1a;
+  font-family: 'Press Start 2P', monospace;
+  overflow: hidden;
+  height: 100vh;
+  width: 100vw;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  touch-action: none;
+}
+
+#game-wrapper {
+  width: 100vw;
+  height: 100vh;
+  max-width: 1000px;
+  max-height: 600px;
+  position: relative;
+  overflow: hidden;
+  border: 3px solid #333;
+  background: #000;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* ===== START SCREEN ===== */
+#start-screen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #1a0a2e 0%, #2d1b4e 50%, #1a0a2e 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  transition: opacity 0.8s;
+}
+
+#start-screen.hidden { opacity: 0; pointer-events: none; }
+
+.start-title {
+  font-size: clamp(1.2em, 4vw, 2.5em);
+  color: #ff6b8a;
+  text-shadow: 3px 3px 0 #c0392b, 0 0 20px rgba(255,107,138,0.3);
+  margin-bottom: 8px;
+  text-align: center;
+  animation: titlePulse 2s ease-in-out infinite;
+}
+
+@keyframes titlePulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.03); }
+}
+
+.start-subtitle {
+  font-size: clamp(0.5em, 1.5vw, 0.9em);
+  color: #f0c040;
+  margin-bottom: 30px;
+  text-shadow: 2px 2px 0 rgba(0,0,0,0.5);
+  text-align: center;
+}
+
+.start-couple {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 30px;
+  align-items: flex-end;
+}
+
+.start-heart {
+  font-size: clamp(1.5em, 4vw, 3em);
+  animation: heartBeat 1.5s ease-in-out infinite;
+  margin-bottom: 20px;
+}
+
+@keyframes heartBeat {
+  0%, 100% { transform: scale(1); }
+  15% { transform: scale(1.15); }
+  30% { transform: scale(1); }
+  45% { transform: scale(1.1); }
+}
+
+#start-btn {
+  font-family: 'Press Start 2P', monospace;
+  font-size: clamp(0.7em, 2vw, 1.1em);
+  padding: 12px 35px;
+  background: linear-gradient(180deg, #ff6b8a, #e74c6f);
+  color: white;
+  border: 3px solid #c0392b;
+  cursor: pointer;
+  text-shadow: 2px 2px 0 rgba(0,0,0,0.3);
+  transition: all 0.2s;
+  box-shadow: 0 4px 0 #c0392b;
+}
+
+#start-btn:hover, #start-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #c0392b;
+}
+
+.start-hint {
+  font-size: clamp(0.4em, 1vw, 0.6em);
+  color: #888;
+  margin-top: 15px;
+  text-align: center;
+  line-height: 1.8;
+}
+
+/* ===== HUD ===== */
+#hud {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: 8px 12px;
+  background: rgba(0,0,0,0.75);
+  border-bottom: 2px solid #333;
+  display: none;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 10;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+#hud.active { display: flex; }
+
+.hud-item {
+  font-size: clamp(0.4em, 1.2vw, 0.7em);
+  color: #fff;
+  text-shadow: 1px 1px 0 #000;
+}
+
+.hud-date { color: #f0c040; }
+.hud-days { color: #88ff88; }
+.hud-title { color: #ff6b8a; }
+
+/* ===== MOBILE CONTROLS ===== */
+#mobile-controls {
+  position: absolute;
+  bottom: 10px;
+  left: 0;
+  right: 0;
+  display: none;
+  justify-content: space-between;
+  padding: 0 15px;
+  z-index: 15;
+}
+
+#mobile-controls.active { display: flex; }
+
+.ctrl-group {
+  display: flex;
+  gap: 8px;
+}
+
+.m-btn {
+  width: 55px;
+  height: 55px;
+  background: rgba(255,255,255,0.15);
+  border: 2px solid rgba(255,255,255,0.3);
+  border-radius: 12px;
+  color: white;
+  font-size: 1.5em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  backdrop-filter: blur(4px);
+  transition: all 0.1s;
+}
+
+.m-btn:active {
+  background: rgba(255,107,138,0.4);
+  transform: scale(0.9);
+}
+
+.m-btn.action-btn {
+  background: rgba(255,107,138,0.3);
+  border-color: #ff6b8a;
+  font-size: 0.7em;
+  width: 70px;
+}
+
+/* ===== ALBUM MODAL ===== */
+#album-modal {
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.92);
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+  padding: 20px;
+  overflow-y: auto;
+}
+
+#album-modal.active { display: flex; }
+
+.album-header {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.album-date {
+  font-size: clamp(0.6em, 2vw, 1em);
+  color: #f0c040;
+  margin-bottom: 8px;
+}
+
+.album-title {
+  font-size: clamp(0.8em, 2.5vw, 1.3em);
+  color: #ff6b8a;
+  text-shadow: 2px 2px 0 #c0392b;
+}
+
+.album-photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  max-width: 600px;
+  width: 100%;
+  margin-bottom: 20px;
+  max-height: 50vh;
+  overflow-y: auto;
+}
+
+.album-photo {
+  width: 100%;
+  aspect-ratio: 1;
+  background: #222;
+  border: 3px solid #555;
+  border-radius: 8px;
+  overflow: hidden;
+  position: relative;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.album-photo:hover {
+  border-color: #ff6b8a;
+  transform: scale(1.05);
+}
+
+.album-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.album-photo .photo-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2em;
+  background: linear-gradient(135deg, #2a1a3e, #1a0a2e);
+  color: #ff6b8a;
+}
+
+.album-text {
+  font-size: clamp(0.45em, 1.2vw, 0.7em);
+  color: #ccc;
+  text-align: center;
+  line-height: 2;
+  max-width: 500px;
+  margin-bottom: 20px;
+}
+
+.album-close {
+  font-family: 'Press Start 2P', monospace;
+  font-size: clamp(0.6em, 1.5vw, 0.9em);
+  padding: 10px 30px;
+  background: #ff6b8a;
+  color: white;
+  border: 2px solid #c0392b;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+/* ===== PROGRESS BAR ===== */
+#progress-bar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 30px;
+  background: rgba(0,0,0,0.8);
+  border-top: 2px solid #333;
+  display: none;
+  align-items: center;
+  padding: 0 10px;
+  z-index: 10;
+}
+
+#progress-bar.active { display: flex; }
+
+.progress-track {
+  flex: 1;
+  height: 6px;
+  background: #333;
+  border-radius: 3px;
+  position: relative;
+  overflow: visible;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #ff6b8a, #f0c040);
+  border-radius: 3px;
+  transition: width 0.3s;
+}
+
+.progress-labels {
+  position: absolute;
+  top: -16px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-between;
+}
+
+.progress-labels span {
+  font-size: 0.35em;
+  color: #888;
+}
+
+/* ===== SEASON INDICATOR ===== */
+#season-indicator {
+  position: absolute;
+  top: 40px;
+  right: 10px;
+  font-size: clamp(0.5em, 1.5vw, 0.8em);
+  color: #fff;
+  text-shadow: 1px 1px 0 #000;
+  z-index: 10;
+  display: none;
+  background: rgba(0,0,0,0.5);
+  padding: 5px 10px;
+  border-radius: 4px;
+}
+
+#season-indicator.active { display: block; }
+
+/* ===== SNOW/WEATHER ===== */
+.weather-particle {
+  position: absolute;
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+  #game-wrapper {
+    max-width: 100vw;
+    max-height: 100vh;
+    border: none;
+  }
+}
+
+@media (max-height: 500px) {
+  .album-photos {
+    max-height: 35vh;
+  }
+}
+
+/* Fullscreen photo view */
+#photo-viewer {
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.95);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 300;
+  cursor: pointer;
+}
+
+#photo-viewer.active { display: flex; }
+
+#photo-viewer img {
+  max-width: 95%;
+  max-height: 95%;
+  object-fit: contain;
+  border: 3px solid #555;
+  border-radius: 8px;
+}
+
+#photo-viewer .close-viewer {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  font-size: 1.5em;
+  color: white;
+  cursor: pointer;
+  background: rgba(0,0,0,0.5);
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+}
+</<style>
+</head>
+<body>
+
+<div id="game-wrapper">
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- START SCREEN -->
+  <div id="start-screen">
+    <div class="start-heart">❤️</div>
+    <div class="start-title">МАТВЕЙ & ЛИЙЯ</div>
+    <div class="start-subtitle">Наша история • 7 июля 2024</div>
+    <button id="start-btn" onclick="startGame()">▶ НАЧАТЬ</button>
+    <div class="start-hint">
+      ПК: стрелки ← → для движения<br>
+      Мобильный: кнопки на экране
+    </div>
+  </div>
+
+  <!-- HUD -->
+  <div id="hud">
+    <div class="hud-item hud-title">❤️ Наша История</div>
+    <div class="hud-item hud-date" id="hud-date">7 июля 2024</div>
+    <div class="hud-item hud-days" id="hud-days">День 1</div>
+  </div>
+
+  <!-- SEASON -->
+  <div id="season-indicator">❄️ Зима</div>
+
+  <!-- MOBILE CONTROLS -->
+  <div id="mobile-controls">
+    <div class="ctrl-group">
+      <div class="m-btn" id="btn-left">◀</div>
+      <div class="m-btn" id="btn-right">▶</div>
+    </div>
+    <div class="ctrl-group">
+      <div class="m-btn action-btn" id="btn-action">❤️</div>
+    </div>
+  </div>
+
+  <!-- PROGRESS BAR -->
+  <div id="progress-bar">
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+      <div class="progress-labels">
+        <span>07.07.24</span>
+        <span>01.01.25</span>
+        <span>07.07.25</span>
+        <span>01.01.26</span>
+        <span>07.07.26</span>
+        <span>15.12.26</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ALBUM MODAL -->
+  <div id="album-modal">
+    <div class="album-header">
+      <div class="album-date" id="album-date"></div>
+      <div class="album-title" id="album-title"></div>
+    </div>
+    <div class="album-photos" id="album-photos"></div>
+    <div class="album-text" id="album-text"></div>
+    <button class="album-close" onclick="closeAlbum()">Продолжить путь ▶</button>
+  </div>
+
+  <!-- PHOTO VIEWER -->
+  <div id="photo-viewer" onclick="closePhotoViewer()">
+    <div class="close-viewer">✕</div>
+    <img id="viewer-img" src="" alt="">
+  </div>
+</div>
+
+<script>
+// ===== КОНФИГУРАЦИЯ =====
+const START_DATE = new Date(2024, 6, 7); // 7 июля 2024
+const TODAY = new Date(2026, 11, 15); // 15 декабря 2026
+const TOTAL_DAYS = Math.floor((TODAY - START_DATE) / 86400000);
+
+// Ключевые даты с фотографиями
+// ЗАМЕНИ 'photos/...' НА РЕАЛЬНЫЕ ПУТИ К СВОИМ ФОТО
+const MILESTONES = [
+  {
+    date: new Date(2024, 6, 7),
+    label: '7 июля 2024',
+    title: 'Начало нашей истории ❤️',
+    text: 'Именно в этот день всё началось. Ты даже не представляешь, как изменилась моя жизнь. Спасибо, что ты есть, Лийя 💕',
+    photos: ['photos/01_start.jpg'], // Букет роз
+    emoji: '🌹'
+  },
+  {
+    date: new Date(2024, 11, 31),
+    label: '31 декабря 2024',
+    title: 'Первый Новый Год вместе 🎄',
+    text: 'Наш первый Новый Год! Фейерверки, снег, и ты — всё что нужно для идеальной ночи. Загадай желание, Лийя... моё уже сбылось ✨',
+    photos: ['photos/02_ny1.jpg', 'photos/03_ny2.jpg'], // Селфи в ресторане/дома
+    emoji: '🎄'
+  },
+  {
+    date: new Date(2025, 0, 15),
+    label: '15 января 2025',
+    title: 'День Рождения Лийи 🎂',
+    text: 'С Днём Рождения, моя любимая! Ты делаешь каждый день особенным, но сегодня — твой день. Пусть все мечты сбываются! 🎉',
+    photos: ['photos/04_bday1.jpg', 'photos/05_bday2.jpg'], // Селфи на кухне, в ресторане
+    emoji: '🎂'
+  },
+  {
+    date: new Date(2025, 3, 26),
+    label: '26 апреля 2025',
+    title: 'День Рождения Матвея 🎉',
+    text: 'Мой день рождения, но лучший подарок — это ты. Спасибо, что делаешь мою жизнь ярче каждый день! 🎁',
+    photos: [], // Фото добавим потом
+    emoji: '🎁'
+  },
+  {
+    date: new Date(2025, 6, 7),
+    label: '7 июля 2025',
+    title: 'Первая годовщина! 🥂',
+    text: 'Ровно год назад ты сделала меня самым счастливым человеком. 365 дней любви, смеха и тепла. Это только начало! 🎂❤️',
+    photos: [], // Фото добавим потом
+    emoji: '🥂'
+  },
+  {
+    date: new Date(2025, 11, 31),
+    label: '31 декабря 2025',
+    title: 'Второй Новый Год 🎆',
+    text: 'Ещё один год позади, и он был прекрасным благодаря тебе. Лийя, ты — лучшее что случилось в моей жизни! 🎆',
+    photos: [], // Фото добавим потом
+    emoji: '🎆'
+  },
+  {
+    date: new Date(2026, 0, 15),
+    label: '15 января 2026',
+    title: 'День Рождения Лийи 🎂',
+    text: 'Снова твой день! Ты становишься только прекраснее. Люблю тебя бесконечно! 💝',
+    photos: [], // Фото добавим потом
+    emoji: '💝'
+  },
+  {
+    date: new Date(2026, 3, 26),
+    label: '26 апреля 2026',
+    title: 'День Рождения Матвея 🎉',
+    text: 'Ещё один год вместе, ещё один мой день рождения с тобой. Ты — мой лучший подарок! 🎁',
+    photos: [], // Фото добавим потом
+    emoji: '🎁'
+  },
+  {
+    date: new Date(2026, 6, 7),
+    label: '7 июля 2026',
+    title: 'Вторая годовщина! 💍',
+    text: 'Два года, Лийя! 730 дней счастья. Ты доказала, что настоящая любовь существует. Спасибо за каждый момент! 🥂❤️',
+    photos: [], // Фото добавим потом
+    emoji: '💍'
+  }
+];
+
+// ===== CANVAS SETUP =====
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+ctx.imageSmoothingEnabled = false;
+
+let W, H;
+function resize() {
+  const wrapper = document.getElementById('game-wrapper');
+  W = wrapper.clientWidth;
+  H = wrapper.clientHeight;
+  canvas.width = W;
+  canvas.height = H;
+}
+resize();
+window.addEventListener('resize', resize);
+
+// ===== GAME STATE =====
+let gameState = 'start'; // start, playing, album
+let cameraX = 0;
+let playerX = 0;
+let playerY = 0;
+let playerDir = 1; // 1 = right, -1 = left
+let playerFrame = 0;
+let isMoving = false;
+let currentMilestone = 0;
+let visitedMilestones = new Set();
+let keys = {};
+let particles = [];
+let groundY;
+
+// ===== WORLD DIMENSIONS =====
+const WORLD_WIDTH = 4000;
+const GROUND_RATIO = 0.72;
+
+function updateGroundY() {
+  groundY = H * GROUND_RATIO;
+  playerY = groundY;
+}
+
+// ===== INPUT =====
+window.addEventListener('keydown', e => { keys[e.code] = true; e.preventDefault(); });
+window.addEventListener('keyup', e => { keys[e.code] = false; });
+
+// Mobile controls
+let mobileLeft = false, mobileRight = false;
+
+function setupMobile() {
+  const isMobile = /Android|iPhone|iPad|iPod|webOS|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || window.innerWidth < 768;
+  if (isMobile) {
+    document.getElementById('mobile-controls').classList.add('active');
+  }
+
+  const btnLeft = document.getElementById('btn-left');
+  const btnRight = document.getElementById('btn-right');
+  const btnAction = document.getElementById('btn-action');
+
+  const addTouch = (el, setter) => {
+    el.addEventListener('touchstart', e => { e.preventDefault(); setter(true); });
+    el.addEventListener('touchend', e => { e.preventDefault(); setter(false); });
+    el.addEventListener('mousedown', e => { setter(true); });
+    el.addEventListener('mouseup', e => { setter(false); });
+    el.addEventListener('mouseleave', e => { setter(false); });
+  };
+
+  addTouch(btnLeft, v => mobileLeft = v);
+  addTouch(btnRight, v => mobileRight = v);
+  btnAction.addEventListener('click', checkMilestone);
+  btnAction.addEventListener('touchstart', e => { e.preventDefault(); checkMilestone(); });
+}
+
+// ===== PIXEL ART DRAWING =====
+function drawPixelRect(x, y, w, h, color) {
+  ctx.fillStyle = color;
+  ctx.fillRect(Math.floor(x), Math.floor(y), w, h);
+}
+
+// Рисуем Матвея (парень в свитере)
+function drawMatvey(x, y, dir, frame) {
+  const s = Math.max(1, Math.floor(H / 400)); // масштаб
+  const bob = isMoving ? Math.sin(frame * 0.3) * 2 * s : 0;
+  const legSwing = isMoving ? Math.sin(frame * 0.3) * 4 * s : 0;
+
+  ctx.save();
+  ctx.translate(x, y + bob);
+  if (dir < 0) {
+    ctx.translate(20 * s, 0);
+    ctx.scale(-1, 1);
+    ctx.translate(-20 * s, 0);
+  }
+
+  // Тень
+  drawPixelRect(-2*s, 0, 24*s, 4*s, 'rgba(0,0,0,0.3)');
+
+  // Ноги (джинсы)
+  drawPixelRect(2*s + legSwing, -20*s, 7*s, 20*s, '#2a4a8a');
+  drawPixelRect(11*s - legSwing, -20*s, 7*s, 20*s, '#2a4a8a');
+
+  // Ботинки
+  drawPixelRect(1*s + legSwing, -4*s, 9*s, 4*s, '#3a2a1a');
+  drawPixelRect(10*s - legSwing, -4*s, 9*s, 4*s, '#3a2a1a');
+
+  // Тело (новогодний свитер - красный с узором)
+  drawPixelRect(0, -42*s, 20*s, 24*s, '#cc2222');
+  // Узор свитера (снежинки/полоски)
+  drawPixelRect(0, -38*s, 20*s, 3*s, '#ffffff');
+  drawPixelRect(0, -30*s, 20*s, 3*s, '#ffffff');
+  drawPixelRect(0, -22*s, 20*s, 3*s, '#ffffff');
+  // Снежинка по центру
+  drawPixelRect(8*s, -36*s, 4*s, 4*s, '#ffffff');
+  drawPixelRect(7*s, -35*s, 6*s, 2*s, '#ffffff');
+
+  // Руки
+  const armSwing = isMoving ? Math.sin(frame * 0.3) * 3 * s : 0;
+  drawPixelRect(-4*s, -40*s + armSwing, 5*s, 18*s, '#cc2222');
+  drawPixelRect(19*s, -40*s - armSwing, 5*s, 18*s, '#cc2222');
+  // Кисти рук
+  drawPixelRect(-3*s, -24*s + armSwing, 4*s, 4*s, '#f5d0a9');
+  drawPixelRect(19*s, -24*s - armSwing, 4*s, 4*s, '#f5d0a9');
+
+  // Голова
+  drawPixelRect(3*s, -58*s, 14*s, 16*s, '#f5d0a9');
+
+  // Волосы (светлые/русые)
+  drawPixelRect(2*s, -62*s, 16*s, 6*s, '#d4a843');
+  drawPixelRect(1*s, -58*s, 3*s, 6*s, '#d4a843');
+  drawPixelRect(16*s, -58*s, 3*s, 6*s, '#d4a843');
+
+  // Очки
+  drawPixelRect(4*s, -53*s, 5*s, 4*s, '#333333');
+  drawPixelRect(11*s, -53*s, 5*s, 4*s, '#333333');
+  drawPixelRect(9*s, -52*s, 2*s, 2*s, '#333333');
+  // Линзы (прозрачные с обводкой)
+  drawPixelRect(5*s, -52*s, 3*s, 2*s, '#aaddff');
+  drawPixelRect(12*s, -52*s, 3*s, 2*s, '#aaddff');
+
+  // Улыбка
+  drawPixelRect(8*s, -47*s, 4*s, 2*s, '#c0392b');
+
+  ctx.restore();
+}
+
+// Рисуем Лийю (девушка в красном бархатном платье)
+function drawLiya(x, y, dir, frame) {
+  const s = Math.max(1, Math.floor(H / 400));
+  const bob = isMoving ? Math.sin(frame * 0.3 + 1) * 2 * s : 0;
+  const legSwing = isMoving ? Math.sin(frame * 0.3 + 1) * 3 * s : 0;
+
+  ctx.save();
+  ctx.translate(x, y + bob);
+  if (dir < 0) {
+    ctx.translate(20*s, 0);
+    ctx.scale(-1, 1);
+    ctx.translate(-20*s, 0);
+  }
+
+  // Тень
+  drawPixelRect(-2*s, 0, 24*s, 4*s, 'rgba(0,0,0,0.3)');
+
+  // Ноги (чулки/туфли)
+  drawPixelRect(4*s + legSwing, -8*s, 5*s, 8*s, '#f5d0a9');
+  drawPixelRect(11*s - legSwing, -8*s, 5*s, 8*s, '#f5d0a9');
+  // Туфли
+  drawPixelRect(3*s + legSwing, -3*s, 7*s, 3*s, '#8b1a1a');
+  drawPixelRect(10*s - legSwing, -3*s, 7*s, 3*s, '#8b1a1a');
+
+  // Платье (красное бархатное) - трапеция
+  // Юбка
+  ctx.fillStyle = '#8b1a1a';
+  ctx.beginPath();
+  ctx.moveTo(2*s, -28*s);
+  ctx.lineTo(18*s, -28*s);
+  ctx.lineTo(22*s, -4*s);
+  ctx.lineTo(-2*s, -4*s);
+  ctx.fill();
+  // Блик на бархате
+  drawPixelRect(6*s, -24*s, 3*s, 16*s, '#a02020');
+
+  // Верх платья
+  drawPixelRect(3*s, -42*s, 14*s, 16*s, '#8b1a1a');
+  // Вырез
+  drawPixelRect(7*s, -42*s, 6*s, 4*s, '#f5d0a9');
+
+  // Руки
+  const armSwing = isMoving ? Math.sin(frame * 0.3 + 1) * 3 * s : 0;
+  drawPixelRect(-1*s, -40*s + armSwing, 5*s, 14*s, '#f5d0a9');
+  drawPixelRect(16*s, -40*s - armSwing, 5*s, 14*s, '#f5d0a9');
+
+  // Голова
+  drawPixelRect(4*s, -58*s, 12*s, 16*s, '#f5d0a9');
+
+  // Длинные тёмные волосы
+  drawPixelRect(2*s, -62*s, 16*s, 8*s, '#3a1a0a');
+  // Пряди по бокам
+  drawPixelRect(0, -56*s, 5*s, 20*s, '#3a1a0a');
+  drawPixelRect(15*s, -56*s, 5*s, 20*s, '#3a1a0a');
+  // Блик на волосах
+  drawPixelRect(3*s, -60*s, 4*s, 3*s, '#5a2a1a');
+
+  // Глаза
+  drawPixelRect(6*s, -52*s, 3*s, 3*s, '#ffffff');
+  drawPixelRect(11*s, -52*s, 3*s, 3*s, '#ffffff');
+  drawPixelRect(7*s, -51*s, 2*s, 2*s, '#4a2a0a');
+  drawPixelRect(12*s, -51*s, 2*s, 2*s, '#4a2a0a');
+  // Ресницы
+  drawPixelRect(6*s, -53*s, 3*s, 1*s, '#3a1a0a');
+  drawPixelRect(11*s, -53*s, 3*s, 1*s, '#3a1a0a');
+
+  // Улыбка
+  drawPixelRect(8*s, -46*s, 4*s, 2*s, '#c0392b');
+  // Румянец
+  drawPixelRect(4*s, -49*s, 3*s, 2*s, 'rgba(255,150,150,0.4)');
+  drawPixelRect(13*s, -49*s, 3*s, 2*s, 'rgba(255,150,150,0.4)');
+
+  ctx.restore();
+}
+
+// ===== BACKGROUND DRAWING =====
+function getSeason(date) {
+  const m = date.getMonth();
+  if (m >= 2 && m <= 4) return 'spring';
+  if (m >= 5 && m <= 7) return 'summer';
+  if (m >= 8 && m <= 10) return 'autumn';
+  return 'winter';
+}
+
+function drawBackground() {
+  // Небо - градиент по сезону
+  const progress = playerX / WORLD_WIDTH;
+  const currentDate = new Date(START_DATE.getTime() + progress * (TODAY - START_DATE).getTime());
+  const season = getSeason(currentDate);
+
+  let skyTop, skyBottom;
+  switch(season) {
+    case 'summer':
+      skyTop = '#4facfe'; skyBottom = '#a8e6cf';
+      break;
+    case 'autumn':
+      skyTop = '#f09819'; skyBottom = '#ffecd2';
+      break;
+    case 'winter':
+      skyTop = '#1a1a4e'; skyBottom = '#4a4a8e';
+      break;
+    case 'spring':
+      skyTop = '#ff9a9e'; skyBottom = '#fecfef';
+      break;
+  }
+
+  const grad = ctx.createLinearGradient(0, 0, 0, groundY);
+  grad.addColorStop(0, skyTop);
+  grad.addColorStop(1, skyBottom);
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, groundY);
+
+  // Солнце/Луна
+  if (season === 'winter') {
+    // Луна
+    drawPixelRect(W - 80, 30, 40, 40, '#f0f0f0');
+    drawPixelRect(W - 70, 35, 10, 10, '#1a1a4e');
+  } else {
+    // Солнце
+    ctx.fillStyle = '#ffdd44';
+    ctx.beginPath();
+    ctx.arc(W - 80, 60, 30, 0, Math.PI * 2);
+    ctx.fill();
+    // Лучи
+    ctx.fillStyle = 'rgba(255,221,68,0.3)';
+    ctx.beginPath();
+    ctx.arc(W - 80, 60, 45, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Облака
+  ctx.fillStyle = season === 'winter' ? 'rgba(200,200,220,0.3)' : 'rgba(255,255,255,0.6)';
+  for (let i = 0; i < 5; i++) {
+    const cx = ((i * 300 - cameraX * 0.3) % (W + 200)) - 100;
+    const cy = 40 + i * 25;
+    drawPixelRect(cx, cy, 60, 20, ctx.fillStyle);
+    drawPixelRect(cx + 15, cy - 10, 35, 15, ctx.fillStyle);
+  }
+
+  // Дальние деревья (параллакс)
+  const treeColor = season === 'winter' ? '#1a3a1a' : season === 'autumn' ? '#8B4513' : season === 'spring' ? '#FF69B4' : '#2d7a2d';
+  for (let i = 0; i < 15; i++) {
+    const tx = i * 280 - cameraX * 0.5;
+    if (tx > -100 && tx < W + 100) {
+      // Ствол
+      drawPixelRect(tx + 20, groundY - 80, 12, 80, '#5a3a1a');
+      // Крона
+      ctx.fillStyle = treeColor;
+      ctx.beginPath();
+      ctx.moveTo(tx, groundY - 60);
+      ctx.lineTo(tx + 26, groundY - 140 - i * 5);
+      ctx.lineTo(tx + 52, groundY - 60);
+      ctx.fill();
+      // Снег на деревьях зимой
+      if (season === 'winter') {
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.moveTo(tx + 5, groundY - 70);
+        ctx.lineTo(tx + 26, groundY - 130 - i * 5);
+        ctx.lineTo(tx + 47, groundY - 70);
+        ctx.lineTo(tx + 40, groundY - 70);
+        ctx.lineTo(tx + 26, groundY - 120 - i * 5);
+        ctx.lineTo(tx + 12, groundY - 70);
+        ctx.fill();
+      }
+    }
+  }
+
+  // Земля
+  const groundColor = season === 'winter' ? '#e8e8f0' : season === 'autumn' ? '#8B6914' : season === 'spring' ? '#6ab04c' : '#4a8c3f';
+  ctx.fillStyle = groundColor;
+  ctx.fillRect(0, groundY, W, H - groundY);
+
+  // Тропинка
+  ctx.fillStyle = season === 'winter' ? '#d4d4e0' : '#c4a265';
+  const pathY = groundY + 10;
+  ctx.fillRect(0, pathY, W, 30);
+  // Камешки на тропинке
+  ctx.fillStyle = season === 'winter' ? '#bbb' : '#a08040';
+  for (let i = 0; i < 20; i++) {
+    const px = ((i * 150 - cameraX) % W + W) % W;
+    drawPixelRect(px, pathY + 10 + (i % 3) * 5, 8, 4, ctx.fillStyle);
+  }
+
+  // Фонари вдоль пути
+  for (let i = 0; i < 10; i++) {
+    const lx = i * 400 + 100 - cameraX;
+    if (lx > -50 && lx < W + 50) {
+      // Столб
+      drawPixelRect(lx + 18, groundY - 80, 6, 80, '#444');
+      // Фонарь
+      drawPixelRect(lx + 10, groundY - 95, 22, 18, '#ffdd88');
+      drawPixelRect(lx + 8, groundY - 98, 26, 4, '#333');
+      // Свечение
+      ctx.fillStyle = 'rgba(255,221,136,0.15)';
+      ctx.beginPath();
+      ctx.arc(lx + 21, groundY - 86, 40, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  // Домики
+  for (let i = 0; i < 5; i++) {
+    const hx = i * 800 + 300 - cameraX;
+    if (hx > -100 && hx < W + 100) {
+      // Стены
+      drawPixelRect(hx, groundY - 60, 70, 60, '#d4a574');
+      // Крыша
+      ctx.fillStyle = season === 'winter' ? '#8b4513' : '#654321';
+      ctx.beginPath();
+      ctx.moveTo(hx - 10, groundY - 60);
+      ctx.lineTo(hx + 35, groundY - 100);
+      ctx.lineTo(hx + 80, groundY - 60);
+      ctx.fill();
+      // Окно
+      drawPixelRect(hx + 25, groundY - 45, 20, 20, '#87CEEB');
+      drawPixelRect(hx + 34, groundY - 45, 2, 20, '#654321');
+      drawPixelRect(hx + 25, groundY - 36, 20, 2, '#654321');
+      // Дверь
+      drawPixelRect(hx + 10, groundY - 35, 12, 35, '#654321');
+      // Снег на крыше
+      if (season === 'winter') {
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.moveTo(hx - 10, groundY - 60);
+        ctx.lineTo(hx + 35, groundY - 100);
+        ctx.lineTo(hx + 80, groundY - 60);
+        ctx.lineTo(hx + 75, groundY - 58);
+        ctx.lineTo(hx + 35, groundY - 95);
+        ctx.lineTo(hx - 5, groundY - 58);
+        ctx.fill();
+      }
+    }
+  }
+}
+
+// ===== MILESTONE MARKERS =====
+function drawMilestones() {
+  MILESTONES.forEach((m, i) => {
+    const mx = (i + 1) / (MILESTONES.length + 1) * WORLD_WIDTH;
+    const screenX = mx - cameraX;
+
+    if (screenX > -50 && screenX < W + 50) {
+      const visited = visitedMilestones.has(i);
+      const pulse = Math.sin(Date.now() / 300) * 3;
+
+      // Столбик
+      drawPixelRect(screenX + 15, groundY - 50, 6, 50, '#8B4513');
+      // Табличка
+      const signColor = visited ? '#888' : '#f0c040';
+      drawPixelRect(screenX - 10, groundY - 70, 36, 22, signColor);
+      drawPixelRect(screenX - 12, groundY - 72, 40, 4, '#654321');
+      // Текст на табличке (упрощённо - дата)
+      ctx.fillStyle = '#000';
+      ctx.font = `${Math.max(6, Math.floor(H/60))}px "Press Start 2P"`;
+      ctx.textAlign = 'center';
+      ctx.fillText(m.emoji, screenX + 8, groundY - 54);
+
+      // Сердечко над маркером
+      if (!visited) {
+        ctx.fillStyle = '#ff4466';
+        ctx.font = `${16 + pulse}px serif`;
+        ctx.fillText('❤️', screenX + 8, groundY - 80 - pulse);
+      } else {
+        ctx.fillStyle = '#88ff88';
+        ctx.font = `${14}px serif`;
+        ctx.fillText('✅', screenX + 8, groundY - 80);
+      }
+    }
+  });
+}
+
+// ===== PARTICLES (снег/листья/лепестки) =====
+function initParticles() {
+  particles = [];
+  const progress = playerX / WORLD_WIDTH;
+  const currentDate = new Date(START_DATE.getTime() + progress * (TODAY - START_DATE).getTime());
+  const season = getSeason(currentDate);
+
+  const count = season === 'winter' ? 60 : season === 'autumn' ? 30 : season === 'spring' ? 25 : 0;
+  const symbols = {
+    winter: ['❄', '❅', '❆', '•'],
+    autumn: ['🍂', '🍁', '🍃'],
+    spring: ['🌸', '💮', '🌺']
+  };
+
+  for (let i = 0; i < count; i++) {
+    particles.push({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      speed: 1 + Math.random() * 2,
+      drift: (Math.random() - 0.5) * 2,
+      symbol: symbols[season][Math.floor(Math.random() * symbols[season].length)],
+      size: 8 + Math.random() * 12,
+      rotation: Math.random() * 360,
+      rotSpeed: (Math.random() - 0.5) * 3
+    });
+  }
+}
+
+function updateParticles() {
+  particles.forEach(p => {
+    p.y += p.speed;
+    p.x += p.drift + Math.sin(p.y / 50) * 0.5;
+    p.rotation += p.rotSpeed;
+    if (p.y > H) { p.y = -20; p.x = Math.random() * W; }
+    if (p.x > W + 20) p.x = -20;
+    if (p.x < -20) p.x = W + 20;
+  });
+}
+
+function drawParticles() {
+  particles.forEach(p => {
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.rotation * Math.PI / 180);
+    ctx.font = `${p.size}px serif`;
+    ctx.globalAlpha = 0.7;
+    ctx.fillText(p.symbol, 0, 0);
+    ctx.restore();
+  });
+  ctx.globalAlpha = 1;
+}
+
+// ===== GAME LOGIC =====
+function startGame() {
+  document.getElementById('start-screen').classList.add('hidden');
+  document.getElementById('hud').classList.add('active');
+  document.getElementById('progress-bar').classList.add('active');
+  document.getElementById('season-indicator').classList.add('active');
+  setupMobile();
+  updateGroundY();
+  initParticles();
+  gameState = 'playing';
+  gameLoop();
+}
+
+function checkMilestone() {
+  const progress = playerX / WORLD_WIDTH;
+  for (let i = 0; i < MILESTONES.length; i++) {
+    const mx = (i + 1) / (MILESTONES.length + 1) * WORLD_WIDTH;
+    if (Math.abs(playerX - mx) < 100) {
+      showAlbum(i);
+      return;
+    }
+  }
+}
+
+function showAlbum(index) {
+  const m = MILESTONES[index];
+  visitedMilestones.add(index);
+
+  document.getElementById('album-date').textContent = m.label;
+  document.getElementById('album-title').textContent = m.title;
+  document.getElementById('album-text').textContent = m.text;
+
+  const photosContainer = document.getElementById('album-photos');
+  photosContainer.innerHTML = '';
+
+  if (m.photos.length === 0) {
+    photosContainer.innerHTML = '<div class="album-photo"><div class="photo-placeholder">📷<br>Скоро</div></div>';
+  } else {
+    m.photos.forEach((photo, pi) => {
+      const div = document.createElement('div');
+      div.className = 'album-photo';
+      div.onclick = () => openPhotoViewer(photo);
+
+      // Проверяем, существует ли фото, иначе показываем placeholder
+      const img = new Image();
+      img.onload = () => {
+        div.innerHTML = `<img src="${photo}" alt="Фото ${pi + 1}">`;
+      };
+      img.onerror = () => {
+        div.innerHTML = `<div class="photo-placeholder">📷<br>Фото ${pi + 1}<br><small style="font-size:0.4em">${m.label}</small></div>`;
+      };
+      img.src = photo;
+      div.innerHTML = `<div class="photo-placeholder">📷<br>Загрузка...</div>`;
+
+      photosContainer.appendChild(div);
+    });
+  }
+
+  document.getElementById('album-modal').classList.add('active');
+  gameState = 'album';
+}
+
+function closeAlbum() {
+  document.getElementById('album-modal').classList.remove('active');
+  gameState = 'playing';
+  // Отодвигаем игрока чуть вперёд
+  playerX += 80;
+}
+
+function openPhotoViewer(src) {
+  document.getElementById('viewer-img').src = src;
+  document.getElementById('photo-viewer').classList.add('active');
+}
+
+function closePhotoViewer() {
+  document.getElementById('photo-viewer').classList.remove('active');
+}
+
+function updateHUD() {
+  const progress = playerX / WORLD_WIDTH;
+  const currentDate = new Date(START_DATE.getTime() + progress * (TODAY - START_DATE).getTime());
+  const daysTogether = Math.floor((currentDate - START_DATE) / 86400000) + 1;
+  const season = getSeason(currentDate);
+
+  const months = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+  const dateStr = `${currentDate.getDate()} ${months[currentDate.getMonth()]} ${currentDate.getFullYear()}`;
+
+  document.getElementById('hud-date').textContent = dateStr;
+  document.getElementById('hud-days').textContent = `День ${daysTogether}`;
+
+  const seasonNames = { spring: '🌸 Весна', summer: '☀️ Лето', autumn: '🍂 Осень', winter: '❄️ Зима' };
+  document.getElementById('season-indicator').textContent = seasonNames[season];
+
+  document.getElementById('progress-fill').style.width = (progress * 100) + '%';
+}
+
+// ===== MAIN LOOP =====
+let lastTime = 0;
+function gameLoop(time) {
+  const dt = time - lastTime;
+  lastTime = time;
+
+  if (gameState === 'playing') {
+    // Движение
+    isMoving = false;
+    const speed = 3;
+
+    if (keys['ArrowRight'] || keys['KeyD'] || mobileRight) {
+      playerX += speed;
+      playerDir = 1;
+      isMoving = true;
+    }
+    if (keys['ArrowLeft'] || keys['KeyA'] || mobileLeft) {
+      playerX -= speed;
+      playerDir = -1;
+      isMoving = true;
+    }
+
+    // Ограничения
+    playerX = Math.max(0, Math.min(WORLD_WIDTH, playerX));
+
+    // Камера
+    cameraX = playerX - W / 3;
+    cameraX = Math.max(0, Math.min(WORLD_WIDTH - W, cameraX));
+
+    // Анимация
+    if (isMoving) playerFrame += 0.15;
+
+    // Проверка близости к маркерам
+    for (let i = 0; i < MILESTONES.length; i++) {
+      const mx = (i + 1) / (MILESTONES.length + 1) * WORLD_WIDTH;
+      if (Math.abs(playerX - mx) < 60 && !visitedMilestones.has(i)) {
+        // Показываем подсказку
+      }
+    }
+
+    // Авто-показ альбома при достижении (опционально)
+    // if (keys['Space'] || keys['Enter']) checkMilestone();
+
+    updateHUD();
+    initParticles(); // Обновляем частицы при смене сезона
+  }
+
+  // Рендер
+  ctx.clearRect(0, 0, W, H);
+  updateGroundY();
+  drawBackground();
+  drawMilestones();
+
+  // Рисуем персонажей
+  const liyaX = playerX - 35;
+  drawLiya(liyaX - cameraX, groundY, playerDir, playerFrame);
+  drawMatvey(playerX - cameraX, groundY, playerDir, playerFrame);
+
+  drawParticles();
+
+  // Подсказка действия
+  if (gameState === 'playing') {
+    for (let i = 0; i < MILESTONES.length; i++) {
+      const mx = (i + 1) / (MILESTONES.length + 1) * WORLD_WIDTH;
+      if (Math.abs(playerX - mx) < 80 && !visitedMilestones.has(i)) {
+        ctx.fillStyle = 'rgba(0,0,0,0.7)';
+        ctx.fillRect(W/2 - 100, 60, 200, 30);
+        ctx.fillStyle = '#f0c040';
+        ctx.font = `${Math.max(8, Math.floor(H/50))}px "Press Start 2P"`;
+        ctx.textAlign = 'center';
+        ctx.fillText('Нажми ❤️ для воспоминания', W/2, 80);
+        break;
+      }
+    }
+  }
+
+  requestAnimationFrame(gameLoop);
+}
+
+// Keyboard action
+window.addEventListener('keydown', e => {
+  if (e.code === 'Space' || e.code === 'Enter') {
+    if (gameState === 'playing') checkMilestone();
+  }
+});
+
+// Initial resize
+updateGroundY();
+</script>
+</body>
+</html>
